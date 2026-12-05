@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!server-requirements.txt
+!server.py
+!transport.py
+!cloudflare-v4.txt
+!cloudflare-v6.txt
+!index.html
+!peer.py
+!requirements.txt
+!peer-README.txt
