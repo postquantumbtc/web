@@ -22,6 +22,7 @@ async def theme(request):
 async def download_peer(request):
     return web.FileResponse(ROOT / "qbit-peer.zip", headers={
         "Content-Type": "application/zip",
+        "Cache-Control": "no-store",
         "Content-Disposition": 'attachment; filename="qbit-peer.zip"',
         "X-Content-Type-Options": "nosniff",
     })
@@ -71,6 +72,7 @@ def application():
     app.router.add_get("/theme.css", theme)
     app.router.add_static("/fonts", ROOT / "public" / "fonts")
     app.router.add_get("/healthz", health)
+    app.router.add_get("/downloads/peer", download_peer)
     app.router.add_get("/downloads/qbit-peer.zip", download_peer)
     app.router.add_get("/p2p/{network}", peer)
     return app
