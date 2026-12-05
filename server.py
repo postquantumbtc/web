@@ -10,9 +10,13 @@ active = set()
 
 async def landing(request):
     return web.Response(text=(ROOT / "index.html").read_text(), content_type="text/html", headers={
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+        "Content-Security-Policy": "default-src 'none'; style-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'",
         "X-Content-Type-Options": "nosniff",
     })
+
+
+async def theme(request):
+    return web.FileResponse(ROOT / "public" / "theme.css")
 
 
 async def download_peer(request):
@@ -64,6 +68,8 @@ async def peer(request):
 def application():
     app = web.Application(client_max_size=262144)
     app.router.add_get("/", landing)
+    app.router.add_get("/theme.css", theme)
+    app.router.add_static("/fonts", ROOT / "public" / "fonts")
     app.router.add_get("/healthz", health)
     app.router.add_get("/downloads/qbit-peer.zip", download_peer)
     app.router.add_get("/p2p/{network}", peer)

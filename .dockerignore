@@ -9,3 +9,6 @@
 !peer.py
 !requirements.txt
 !peer-README.txt
+!public/
+!public/**
+**/.DS_Store
