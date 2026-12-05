@@ -1,0 +1,44 @@
+.landing {
+  min-height: 100vh;
+  background: var(--forest);
+  color: #f5f4e9;
+  color-scheme: dark;
+  font: 1.1rem/1.6 var(--sans);
+}
+
+.landing main {
+  width: min(58rem, 86%);
+  margin-inline: auto;
+  padding-block: clamp(4rem, 18vh, 14rem);
+}
+
+.landing h1 {
+  margin: 0 0 1.5rem;
+  font: 500 clamp(4rem, 14vw, 9rem)/1 Georgia, serif;
+  letter-spacing: -0.065em;
+}
+
+.landing p {
+  margin: 0 0 3rem;
+}
+
+.landing nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+}
+
+.landing nav a {
+  padding-block: 0.5rem;
+  color: #c3e4bd;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.landing a:focus-visible {
+  outline-color: var(--lime);
+}
+
+.landing .skip:focus {
+  color: var(--forest);
+}
