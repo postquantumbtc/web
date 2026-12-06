@@ -1,25 +1,67 @@
 Qbitcoin peer bridge
 
-This client connects your running Qbitcoin Core node through Cloudflare over
-WSS on port 443. Use Python 3.10 or newer. Extract this archive and run:
+Download and extract the latest Qbitcoin Core archive for your OS:
+https://github.com/postquantumbtc/qbitcoin/releases/latest
+Open both terminals in the extracted Core folder containing qpeer, qcli
+and qbit. Mainnet is the default. Check python3 --version for Python 3.10
+or newer. If it is older, use your installed version to create the
+environment, for example python3.14 -m venv .venv-peer.
 
-    python3 -m venv .venv
-    .venv/bin/python -m pip install -r requirements.txt
-    .venv/bin/python peer.py --network main
+1. Start the bridge in terminal 1. Leave it running.
 
-On Windows, use .venv\Scripts\python.exe in place of .venv/bin/python.
+    python3 -m venv .venv-peer
+    source .venv-peer/bin/activate
+    python -m pip install -r contrib/peer/requirements.txt
+    ./qpeer
 
-In another terminal, use the qbit-cli from your Qbitcoin installation:
+Create the environment and install the dependency once. On later starts,
+activate the environment and run ./qpeer again.
 
-    qbit-cli -chain=main addnode "127.0.0.1:19338" add
-    qbit-cli -chain=main getpeerinfo
+2. Connect your local node in terminal 2.
 
-For Chernobyl, run the bridge with --network chernobyl and use:
+    source .venv-peer/bin/activate
+    ./qbit start
+    ./qcli addnode 127.0.0.1:19338 add
+    ./qcli getconnectioncount
+    ./qcli getblockchaininfo
 
-    qbit-cli -chain=chernobyl addnode "127.0.0.1:49338" add
-    qbit-cli -chain=chernobyl getpeerinfo
+Run addnode once per node session. Wait for at least one connection and
+for initialblockdownload to read false.
 
-Leave the bridge running. It prints the Cloudflare address used for TLS.
-Your node connects to the loopback listener shown above. To reconnect on
-node startup, add the loopback peer with addnode= under the matching chain
-section in qbitcoin.conf. This client requires no wallet, seed or RPC password.
+3. Mine to your own address in terminal 2.
+
+    ./qbit mine YOUR_MAINNET_ADDRESS
+
+Replace YOUR_MAINNET_ADDRESS with your own qbc1z… receiving address.
+The miner prints the accepted block hash. Use --blocks N to mine more.
+
+Chernobyl
+
+Use ./qpeer --network chernobyl in terminal 1. In terminal 2 use:
+
+    ./qbit --network chernobyl start
+    ./qcli --network chernobyl addnode 127.0.0.1:49338 add
+    ./qcli --network chernobyl getconnectioncount
+    ./qcli --network chernobyl getblockchaininfo
+    ./qbit --network chernobyl mine YOUR_CHERNOBYL_ADDRESS
+
+Use your own chernobyl1z… address after the node has synchronized.
+
+Using the standalone bridge in this ZIP
+
+To run terminal 1 from the extracted peer ZIP instead, use its own files:
+
+    python3 -m venv .venv-peer
+    source .venv-peer/bin/activate
+    python -m pip install -r requirements.txt
+    python peer.py
+
+Keep terminal 2 in the Core folder. If you only created the environment
+in the peer ZIP folder, use your Python 3.10+ interpreter to run qcli and
+qbit in terminal 2 (for example, python3 qcli getconnectioncount).
+
+Windows PowerShell
+
+Create the environment with py -3 -m venv .venv-peer and activate it with
+.\.venv-peer\Scripts\Activate.ps1 in each terminal using that environment.
+Run python qpeer, python qcli and python qbit with the same arguments.
