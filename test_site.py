@@ -3,6 +3,7 @@ import json
 import re
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from html import escape
 from pathlib import Path
 from unittest.mock import patch
@@ -46,6 +47,24 @@ class Website(unittest.IsolatedAsyncioTestCase):
             redirect = await self.client.get(path[:-1] + "?ref=home", allow_redirects=False)
             self.assertEqual(redirect.status, 301)
             self.assertEqual(redirect.headers["Location"], path + "?ref=home")
+
+    async def test_sitemap_lists_canonical_html_pages(self):
+        origin = "https://postquantumbtc.org"
+        robots = await self.client.get("/robots.txt")
+        self.assertEqual(robots.content_type, "text/plain")
+        self.assertIn(f"Sitemap: {origin}/sitemap.xml", (await robots.text()).splitlines())
+        response = await self.client.get("/sitemap.xml")
+        self.assertEqual(response.content_type, "application/xml")
+        sitemap = ET.fromstring(await response.read())
+        namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        self.assertEqual(sitemap.tag, namespace + "urlset")
+        urls = [entry.findtext(namespace + "loc") for entry in sitemap.findall(namespace + "url")]
+        paths = ("/", "/blog/", "/blog/why-should-we-move-our-assets-to-qbit/")
+        self.assertCountEqual(urls, [origin + path for path in paths])
+        for url in urls:
+            page = await self.client.get(urlsplit(url).path, allow_redirects=False)
+            self.assertEqual(page.status, 200)
+            self.assertIn(f'<link rel="canonical" href="{url}">', await page.text())
 
     async def test_analytics_follows_live_file_replacements(self):
         with tempfile.TemporaryDirectory() as directory:

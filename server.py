@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import re
+import xml.etree.ElementTree as ET
 from functools import lru_cache
 from pathlib import Path
 
@@ -34,9 +35,21 @@ def version_assets(html):
                   version, html)
 
 
+def sitemap_xml(pages):
+    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for path, (_, mime) in pages.items():
+        if mime == "text/html":
+            entry = ET.SubElement(root, "url")
+            ET.SubElement(entry, "loc").text = f"https://{DOMAIN}{path}"
+    ET.indent(root)
+    return ET.tostring(root, encoding="unicode", xml_declaration=True)
+
+
 @lru_cache(maxsize=1)
 def site_documents():
     pages = {"/": ((ROOT / "index.html").read_text(), "text/html"), **blog_documents()}
+    pages["/sitemap.xml"] = (sitemap_xml(pages), "application/xml")
+    pages["/robots.txt"] = (f"Sitemap: https://{DOMAIN}/sitemap.xml\n", "text/plain")
     return {path: (version_assets(text) if mime == "text/html" else text, mime)
             for path, (text, mime) in pages.items()}
 
