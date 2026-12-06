@@ -36,4 +36,8 @@ jobs:
           grep -Fq 'href="/landing.css"' "$home"
           curl -fsS "$url/landing.css" -o /dev/null
           curl -fsS "$url/downloads/peer" -o "$RUNNER_TEMP/qbit-peer.zip"
-          unzip -p "$RUNNER_TEMP/qbit-peer.zip" peer-README.txt | grep -F './qcli addnode 127.0.0.1:19338 add'
+          guide="$RUNNER_TEMP/qbit-peer-README.txt"
+          unzip -p "$RUNNER_TEMP/qbit-peer.zip" peer-README.txt > "$guide"
+          grep -Fq 'connect=127.0.0.1:19338' "$guide"
+          grep -Fq 'bootstrapmining=1' "$guide"
+          grep -Fq './qcli getblocktemplate' "$guide"

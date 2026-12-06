@@ -17,16 +17,42 @@ environment, for example python3.14 -m venv .venv-peer.
 Create the environment and install the dependency once. On later starts,
 activate the environment and run ./qpeer again.
 
-2. Connect your local node in terminal 2.
+2. Configure your local Core node once.
+
+Open qbitcoin.conf in your Qbitcoin data folder. The default is
+~/Library/Application Support/Qbitcoin/ on macOS, ~/.qbitcoin/ on Linux,
+and %LOCALAPPDATA%\Qbitcoin\ on Windows (or %APPDATA%\Qbitcoin\ if you
+already use that folder). Add the setting under the existing [main]
+section, or create this section:
+
+    [main]
+    connect=127.0.0.1:19338
+
+If you previously set networkactive=0 under [main], change it to 1.
+
+While the public Mainnet is at height 0, add this line under [main] too:
+
+    bootstrapmining=1
+
+Core v0.1.3 needs this for the first template when the genesis timestamp
+is over a day old. It also allows offline templates. Check the connected
+peer below, then remove the setting and restart Core after block 1 arrives.
+If you ran a node before the Mainnet reset, check your first block before
+connecting. See the instructions for joining the reset Mainnet:
+https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md#joining-the-reset-mainnet
+
+If your node is already running, use ./qcli stop and wait for it to exit.
+Start your node in terminal 2:
 
     source .venv-peer/bin/activate
     ./qbit start
-    ./qcli addnode 127.0.0.1:19338 add
-    ./qcli getconnectioncount
-    ./qcli getblockchaininfo
+    ./qcli getpeerinfo
+    ./qcli getblocktemplate '{"rules":["segwit"]}'
 
-Run addnode once per node session. Wait for at least one connection and
-for initialblockdownload to read false.
+Wait for a peer at 127.0.0.1:19338 with a negotiated version and pingtime.
+The template's previousblockhash should match data.node_hash at
+https://explorer.postquantumbtc.org/api/v1/network. At genesis the
+template height is 1 and initialblockdownload can still read true.
 
 3. Mine to your own address in terminal 2.
 
@@ -65,3 +91,6 @@ Windows PowerShell
 Create the environment with py -3 -m venv .venv-peer and activate it with
 .\.venv-peer\Scripts\Activate.ps1 in each terminal using that environment.
 Run python qpeer, python qcli and python qbit with the same arguments.
+To check the template in PowerShell, use:
+
+    '{"rules":["segwit"]}' | python qcli -stdin getblocktemplate
