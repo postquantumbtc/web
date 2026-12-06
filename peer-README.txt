@@ -115,8 +115,24 @@ Windows PowerShell
 
 Authorized mining
 
-   A connected node verifies the blockchain. To produce a block, use a
-   synchronized node and a registered miner key for that network.
+   To check the signed genesis, run ./qcli getblockhash 0 on Mainnet or
+   ./qcli --network aden getblockhash 0 on Aden. The expected hashes are at
+   https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md
+
+   After synchronization, an authorized miner can run one of these commands
+   in Terminal 2. Use your own receiving address and registered miner key.
+
+   Mainnet (qbc1z… receiving address)
+
+    ./qbit mine YOUR_MAINNET_ADDRESS --miner-key miner.private.pem
+
+   Aden (aden1z… receiving address)
+
+    ./qbit --network aden mine YOUR_ADEN_ADDRESS --miner-key miner.private.pem
+
+   The command prints the accepted block hash and exits. Use --blocks N
+   to mine more.
+
    bootstrapmining=1 is a launch setting for the initial authorized miner
    producing a new chain's first block. A node joining an existing chain
    uses the normal connection steps, even when its local height starts at 0.
