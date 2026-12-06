@@ -28,7 +28,6 @@ def pages(site):
         else:
             links[name] = f'href="{target}"'
     links["home_link"] = 'href="/"' if site == "web" else f'href="{SITES["web"][2]}"'
-    links["network_switch"] = "\n        <!-- network-switch -->" if site == "explorer" else ""
     template = Template((WEB / "layout/site.html").read_text())
     layout = template.substitute(
         links, assets="/assets" if site == "web" else "/brand", external=external, host=urlsplit(origin).hostname
