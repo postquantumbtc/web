@@ -1,6 +1,8 @@
 """Package the shared QBitcoin layout for the independently deployed applications."""
 
 import argparse
+import hashlib
+import re
 from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
@@ -37,10 +39,17 @@ def pages(site):
         before, after = html.split(start)
         _, after = after.split(end)
         html = before + start + fragment.strip("\n") + "\n" + end + after
-    yield index, html.encode()
     if site != "web":
+        public = index.parent if site == "explorer" else index.parent / "public"
+        def version(match):
+            attr, url = match.groups()
+            path = (WEB / "public/assets" / Path(url).name) if url.startswith("/brand/layout.") else public / url.lstrip("/")
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+            return f'{attr}="{url}?v={digest}"'
+        html = re.sub(r'(href|src)="(/[^"?]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"', version, html)
         for name in ("layout.css", "layout.js"):
             yield assets / name, (WEB / "public/assets" / name).read_bytes()
+    yield index, html.encode()
 
 
 def main():
