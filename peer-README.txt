@@ -1,97 +1,124 @@
 Qbitcoin peer bridge
 
-Download and extract Qbitcoin Core for your OS. Use the signed Mainnet and Aden release:
-https://github.com/postquantumbtc/qbitcoin/releases/latest
-Open both terminals in the extracted Core folder containing qpeer, qcli
-and qbit. Mainnet is the default. Check python3 --version for Python 3.10
-or newer. If it is older, use your installed version to create the
-environment, for example python3.14 -m venv .venv-peer.
+Use this ZIP to connect your own Qbitcoin Core node to the public network.
+Mainnet is the default. Aden is the test network.
 
-1. Start the bridge in terminal 1. Leave it running.
+1. Open the two folders
 
-    python3 -m venv .venv-peer
-    source .venv-peer/bin/activate
-    python -m pip install -r contrib/peer/requirements.txt
-    ./qpeer
+   In Terminal 1, extract this peer ZIP and open the folder containing
+   peer.py and requirements.txt.
 
-Create the environment and install the dependency once. On later starts,
-activate the environment and run ./qpeer again.
+   In Terminal 2, download and extract the Core binary archive for your
+   operating system. Open the folder containing qbit, qcli, qpeer, and bin. On Apple
+   Silicon, choose the archive ending in macos-arm64.tar.gz.
+   https://github.com/postquantumbtc/qbitcoin/releases/latest
 
-2. Configure your local Core node once.
+   On macOS, type cd followed by a space, drag the corresponding folder from
+   Finder into each terminal, and press Return. Use Python 3.10 or newer.
+   Windows PowerShell commands appear below.
 
-Open qbitcoin.conf in your Qbitcoin data folder. The default is
-~/Library/Application Support/Qbitcoin/ on macOS, ~/.qbitcoin/ on Linux,
-and %LOCALAPPDATA%\Qbitcoin\ on Windows (or %APPDATA%\Qbitcoin\ if you
-already use that folder). Add the setting under the existing [main]
-section, or create this section:
+2. Start the bridge in Terminal 1 (peer ZIP folder)
 
-    [main]
-    connect=127.0.0.1:19338
-
-If you previously set networkactive=0 under [main], change it to 1.
-
-While the public Mainnet is at height 0, add this line under [main] too:
-
-    bootstrapmining=1
-
-The initial authorized miner can use this for the first template when the genesis timestamp
-is over a day old. It also allows offline templates. Check the connected
-peer below, then remove the setting and restart Core after block 1 arrives.
-Start each new chain on empty storage. Verify your block 0 hash against
-the signed release before connecting peers or accepting deposits.
-https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md#starting-from-genesis
-
-If your node is already running, use ./qcli stop and wait for it to exit.
-Start your node in terminal 2:
-
-    source .venv-peer/bin/activate
-    ./qbit start
-    ./qcli getpeerinfo
-    ./qcli getblocktemplate '{"rules":["segwit","permissionedpow"]}'
-
-Wait for a peer at 127.0.0.1:19338 with a negotiated version and pingtime.
-The template's previousblockhash should match data.node_hash at
-https://explorer.postquantumbtc.org/api/v1/network. At genesis the
-template height is 1 and initialblockdownload can still read true.
-
-3. Mine with your registered private key in terminal 2.
-
-    ./qbit mine YOUR_MAINNET_ADDRESS --miner-key miner.private.pem
-
-Replace YOUR_MAINNET_ADDRESS with your qbc1z… receiving address for ordinary
-rewards. Mainnet block 1 pays the reserve address specified in genesis.
-The miner prints the accepted block hash. Use --blocks N to mine more.
-
-Aden
-
-Use ./qpeer --network aden in terminal 1. In terminal 2 use:
-
-    ./qbit --network aden start
-    ./qcli --network aden addnode 127.0.0.1:49338 add
-    ./qcli --network aden getconnectioncount
-    ./qcli --network aden getblockchaininfo
-    ./qbit --network aden mine YOUR_ADEN_ADDRESS --miner-key miner.private.pem
-
-Use your own aden1z… address after the node has synchronized.
-
-Using the standalone bridge in this ZIP
-
-To run terminal 1 from the extracted peer ZIP instead, use its own files:
+   On macOS or Linux, check python3 --version. If your newer Python is
+   installed as python3.14, use that name on the first line.
 
     python3 -m venv .venv-peer
     source .venv-peer/bin/activate
     python -m pip install -r requirements.txt
     python peer.py
 
-Keep terminal 2 in the Core folder. If you only created the environment
-in the peer ZIP folder, use your Python 3.10+ interpreter to run qcli and
-qbit in terminal 2 (for example, python3 qcli getconnectioncount).
+   Wait for "Local peer for main: 127.0.0.1:19338" and leave Terminal 1 open.
+   This address belongs to the bridge on your computer. On later starts,
+   activate the same environment and run python peer.py again.
+
+3. Start Core in Terminal 2 (Core folder), then add the peer
+
+   The Core launchers use python3. If a newer interpreter has a different name
+   on your machine, use it here too, for example python3.14 qbit start and
+   python3.14 qcli getpeerinfo. The bridge environment belongs to Terminal 1.
+
+    ./qbit start
+
+   Wait for "Qbitcoin main ready (127.0.0.1:9332)." On a fresh Mac this
+   creates ~/Library/Application Support/Qbitcoin/ and starts the node.
+   The default settings work without creating qbitcoin.conf yourself.
+
+    ./qcli addnode 127.0.0.1:19338 add
+    ./qcli getpeerinfo
+    ./qcli getblockchaininfo
+
+   A connected peer has addr 127.0.0.1:19338 and a version greater than zero.
+   If getpeerinfo shows [], keep the bridge open, wait a few seconds, and
+   check again. To confirm synchronization, compare the local bestblockhash
+   with data.node_hash in the public network status.
+   https://explorer.postquantumbtc.org/api/v1/network
+
+   To stop Core, run ./qcli stop. After starting Core again, repeat addnode
+   once or use the optional setting below.
+
+Reconnect automatically after a restart (optional)
+
+   After the first start, create or edit qbitcoin.conf in the Core data
+   folder. Add the line to the existing [main] section, or create that
+   section if it is missing.
+
+    [main]
+    addnode=127.0.0.1:19338
+
+   macOS    ~/Library/Application Support/Qbitcoin/
+   Linux    ~/.qbitcoin/
+   Windows  %LOCALAPPDATA%\Qbitcoin\ or %APPDATA%\Qbitcoin\ for an
+            existing installation there
+
+   Restart Core to apply the setting and keep the bridge running. addnode=
+   allows Core to connect to other peers too. If an old connect= line limited
+   outgoing connections to this bridge, replace it with addnode= to allow
+   other peers. If you previously set networkactive=0, change it to 1.
+
+Aden testnet
+
+   In Terminal 1, use the environment from step 2 in the peer ZIP folder.
+
+    python peer.py --network aden
+
+   In Terminal 2, use the Core folder.
+
+    ./qbit --network aden start
+    ./qcli --network aden addnode 127.0.0.1:49338 add
+    ./qcli --network aden getpeerinfo
+    ./qcli --network aden getblockchaininfo
+
+   For automatic reconnection, put addnode=127.0.0.1:49338 under [aden].
+   Compare the local bestblockhash with the Aden network status.
+   https://explorer.postquantumbtc.org/aden/api/v1/network
 
 Windows PowerShell
 
-Create the environment with py -3 -m venv .venv-peer and activate it with
-.\.venv-peer\Scripts\Activate.ps1 in each terminal using that environment.
-Run python qpeer, python qcli and python qbit with the same arguments.
-To check the template in PowerShell, use:
+   Use the two folders from step 1. Check that py -3 --version reports
+   Python 3.10 or newer. In the first window, run these commands in the
+   peer ZIP folder.
 
-    '{"rules":["segwit","permissionedpow"]}' | python qcli -stdin getblocktemplate
+    py -3 -m venv .venv-peer
+    .\.venv-peer\Scripts\python.exe -m pip install -r requirements.txt
+    .\.venv-peer\Scripts\python.exe peer.py
+
+   In the second window, run these commands in the Core folder. Wait
+   for the ready message before running addnode.
+
+    py -3 qbit start
+    py -3 qcli addnode 127.0.0.1:19338 add
+    py -3 qcli getpeerinfo
+    py -3 qcli getblockchaininfo
+
+   For Aden, add --network aden immediately after peer.py, qbit, and qcli.
+   Use 127.0.0.1:49338 in the addnode command.
+
+Authorized mining
+
+   A connected node verifies the blockchain. To produce a block, use a
+   synchronized node and a registered miner key for that network.
+   bootstrapmining=1 is a launch setting for the initial authorized miner
+   producing a new chain's first block. A node joining an existing chain
+   uses the normal connection steps, even when its local height starts at 0.
+   See the Core guide for mining commands and registration.
+   https://github.com/postquantumbtc/qbitcoin#mining-with-a-registered-key
