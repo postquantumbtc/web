@@ -1,5 +1,8 @@
 """Serve the organization page and relay Qbitcoin P2P from the Cloudflare edge."""
 import asyncio
+import hashlib
+import re
+from functools import lru_cache
 
 from aiohttp import web
 from transport import DOMAIN, NETWORKS, PROTOCOL, ROOT, cloudflare_address, relay
@@ -8,8 +11,18 @@ MAX_PEERS = 72
 active = set()
 
 
+@lru_cache(maxsize=1)
+def landing_html():
+    def version(match):
+        attr, url = match.groups()
+        digest = hashlib.sha256((ROOT / "public" / url.lstrip("/")).read_bytes()).hexdigest()[:12]
+        return f'{attr}="{url}?v={digest}"'
+    return re.sub(r'(href|src)="(/(?:assets/[^"?]+|(?:theme|landing)\.css))"',
+                  version, (ROOT / "index.html").read_text())
+
+
 async def landing(request):
-    return web.Response(text=(ROOT / "index.html").read_text(), content_type="text/html", headers={
+    return web.Response(text=landing_html(), content_type="text/html", headers={
         "Cache-Control": "no-store",
         "Content-Security-Policy": (
             "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; "
