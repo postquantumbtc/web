@@ -1,6 +1,6 @@
 Qbitcoin peer bridge
 
-Download and extract the latest Qbitcoin Core archive for your OS:
+Download and extract Qbitcoin Core for your OS. Use v0.1.2 or newer to mine:
 https://github.com/postquantumbtc/qbitcoin/releases/latest
 Open both terminals in the extracted Core folder containing qpeer, qcli
 and qbit. Mainnet is the default. Check python3 --version for Python 3.10
