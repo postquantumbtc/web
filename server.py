@@ -11,7 +11,10 @@ active = set()
 async def landing(request):
     return web.Response(text=(ROOT / "index.html").read_text(), content_type="text/html", headers={
         "Cache-Control": "no-store",
-        "Content-Security-Policy": "default-src 'none'; style-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+        "Content-Security-Policy": (
+            "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; "
+            "script-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        ),
         "X-Content-Type-Options": "nosniff",
     })
 
@@ -72,6 +75,7 @@ def application():
     app.router.add_get("/", landing)
     app.router.add_get("/{name:theme|landing}.css", stylesheet)
     app.router.add_static("/fonts", ROOT / "public" / "fonts")
+    app.router.add_static("/assets", ROOT / "public" / "assets")
     app.router.add_get("/healthz", health)
     app.router.add_get("/downloads/peer", download_peer)
     app.router.add_get("/downloads/qbit-peer.zip", download_peer)

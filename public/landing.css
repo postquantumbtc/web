@@ -1,44 +1,424 @@
 .landing {
-  min-height: 100vh;
+  --cream: var(--paper);
+  --rule: var(--line);
+  --dark-rule: #375246;
+}
+.intro, .donations {
   background: var(--forest);
-  color: #f5f4e9;
-  color-scheme: dark;
-  font: 1.1rem/1.6 var(--sans);
+  color: var(--paper);
+}
+.swap-link, .phase-progress, .phase-meter, .phase-status {
+  display: inline-flex;
+  align-items: center;
+}
+.landing .intro {
+  width: var(--content-width);
+  margin: var(--page-space) auto 0;
+  border-radius: var(--panel-radius);
+  overflow: hidden;
 }
 
-.landing main {
-  width: min(58rem, 86%);
-  margin-inline: auto;
-  padding-block: clamp(4rem, 18vh, 14rem);
+.landing .intro-layout {
+  width: 100%;
+  padding-inline: clamp(1rem, 4vw, 2.75rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.19fr) minmax(0, 0.81fr);
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2rem);
+  padding-block: clamp(3rem, 5vw, 4.6rem);
 }
 
-.landing h1 {
-  margin: 0 0 1.5rem;
-  font: 500 clamp(4rem, 14vw, 9rem)/1 Georgia, serif;
-  letter-spacing: -0.065em;
+.phase-progress,
+.phase-index {
+  font: 500 0.73rem/1.4 var(--mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
 }
 
-.landing p {
-  margin: 0 0 3rem;
+.phase-progress {
+  gap: 0.8rem;
+  padding-block: 0.3rem;
+  color: #36573d;
 }
 
-.landing nav {
+.phase-meter {
+  gap: 3px;
+}
+
+.phase-meter i {
+  width: 0.85rem;
+  height: 4px;
+  background: #d7dfce;
+}
+
+.phase-meter i:first-child {
+  background: #8da885;
+}
+
+.phase-meter i:nth-child(2) {
+  background: #426a3d;
+}
+
+.intro h1 {
+  margin: 0 0 1.45rem;
+  font: 400 clamp(2.35rem, 5.45vw, 5.25rem)/1.02 var(--serif);
+  letter-spacing: -0.055em;
+}
+
+.intro h1 em {
+  display: block;
+  color: #dbedc5;
+  font-weight: inherit;
+}
+
+.intro p {
+  max-width: 36rem;
+  margin: 0;
+  color: #d3ded3;
+  font-size: clamp(1rem, 1.25vw, 1.13rem);
+}
+
+.signature-scheme {
+  white-space: nowrap;
+}
+
+.intro-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 2rem;
+  align-items: center;
+  gap: 0.8rem 1.5rem;
+  margin-top: 1.55rem;
 }
 
-.landing nav a {
-  padding-block: 0.5rem;
-  color: #c3e4bd;
+.swap-link {
+  gap: 1rem;
+  padding: 0.75rem 1.05rem;
+  border-radius: 0.35rem;
+  background: var(--lime);
+  color: var(--forest);
+  font-size: 0.95rem;
+  font-weight: 680;
+}
+
+.swap-link:hover {
+  background: #d9ffa8;
+}
+
+.partner-link {
+  font-size: 0.92rem;
+  font-weight: 550;
   text-decoration: underline;
+  text-decoration-color: #859a88;
   text-underline-offset: 0.25em;
 }
 
-.landing a:focus-visible {
-  outline-color: var(--lime);
+.intro-art {
+  position: relative;
+  isolation: isolate;
+  background: var(--forest);
 }
 
-.landing .skip:focus {
+.intro-art::before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  background-image: linear-gradient(#bfd9ac17 1px, transparent 1px),
+    linear-gradient(90deg, #bfd9ac17 1px, transparent 1px);
+  background-size: 2.6rem 2.6rem;
+  mask-image: radial-gradient(ellipse, black 24%, transparent 73%);
+}
+
+.intro-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: screen;
+}
+
+.roadmap-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  padding-block: clamp(2.25rem, 4vw, 3.5rem) 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.roadmap-heading h2 {
+  margin: 0;
+  font: 400 clamp(2.2rem, 3.6vw, 3.25rem)/1.1 var(--serif);
+  letter-spacing: -0.05em;
+}
+
+.phase-list {
+  margin-block: 0;
+  padding: 0 0 clamp(1.5rem, 3vw, 3rem);
+  list-style: none;
+}
+
+.phase {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.8fr) 1.35fr 1.7fr;
+  align-items: start;
+  gap: 0.65rem clamp(1.25rem, 2.5vw, 2.75rem);
+  padding: clamp(1.6rem, 2.6vw, 2.5rem) clamp(1rem, 2.2vw, 2.25rem);
+}
+
+.phase + .phase {
+  border-top: 1px solid var(--rule);
+}
+
+.phase[aria-current="step"] {
+  background: #e4edd8;
+  border-color: transparent;
+  border-radius: 0.4rem;
+  box-shadow: inset 3px 0 #507442;
+}
+
+.phase[aria-current="step"] + .phase {
+  border-color: transparent;
+}
+
+.phase-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.65rem;
+}
+
+.phase-index {
+  color: #526455;
+}
+
+.phase-status {
+  gap: 0.4rem;
+  color: #536158;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.phase-status::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.phase-completed .phase-status::before {
+  width: 0.65rem;
+  height: 0.33rem;
+  margin-bottom: 0.2rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  border-radius: 0;
+  transform: rotate(-45deg);
+}
+
+.phase[aria-current="step"] .phase-status {
+  padding: 0.18rem 0.55rem;
+  background: var(--forest);
+  border-radius: 2rem;
+  color: var(--cream);
+}
+
+.phase[aria-current="step"] .phase-status::before {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+
+.phase h3 {
+  margin: 0;
+  font: 400 clamp(1.8rem, 2.5vw, 2.5rem)/1.06 var(--serif);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.phase-copy {
+  min-width: 0;
+  color: #415448;
+}
+
+.phase-copy p {
+  margin: 0;
+}
+
+.email-link {
+  display: inline-block;
+  margin-top: 0.85rem;
   color: var(--forest);
+  font-size: 0.95rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: #819479;
+  text-underline-offset: 0.23em;
+}
+
+.email-link:hover,
+.phase-progress:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+
+.donations-inner {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.65fr) minmax(0, 1.35fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) 1.5rem;
+}
+
+.donations-intro h2 {
+  margin: 0;
+  font: 400 clamp(3rem, 4.7vw, 4.5rem)/1 var(--serif);
+  letter-spacing: -0.06em;
+}
+
+.donations-intro p {
+  max-width: 15rem;
+  margin: 1rem 0 0;
+  color: #d3ded3;
+}
+
+.donation-addresses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donation-row {
+  display: grid;
+  grid-template-columns: 8.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+
+.donation-row + .donation-row {
+  border-top: 1px solid var(--dark-rule);
+}
+
+.donation-row h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.donation-row code {
+  font: 0.88rem/1.6 var(--mono);
+  color: #deedcd;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.donation-row button {
+  min-width: 4.75rem;
+  padding: 0.42rem 0.7rem;
+  border: 1px solid #627769;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--cream);
+  font-size: 0.85rem;
+}
+
+.donation-row button:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.copy-feedback {
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
+  color: var(--lime);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 56rem) {
+  .phase {
+    grid-template-columns: 10rem 1fr;
+  }
+
+  .phase-meta {
+    grid-row: span 2;
+  }
+
+  .donations-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .donations-intro p {
+    max-width: none;
+  }
+}
+
+@media (max-width: 42rem) {
+  .landing .intro-layout {
+    grid-template-columns: minmax(12rem, 1.4fr) minmax(0, 0.8fr);
+    gap: 1.2rem 0.75rem;
+    padding-block: 2.35rem 2.65rem;
+  }
+
+  .intro-copy {
+    display: contents;
+  }
+
+  .intro h1,
+  .intro p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .intro h1 {
+    font-size: clamp(2.3rem, 10.5vw, 4rem);
+  }
+
+  .intro-actions {
+    align-items: start;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .swap-link {
+    gap: 0.55rem;
+    padding-inline: 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .intro-art {
+    width: 112%;
+    justify-self: center;
+  }
+
+  .phase {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.65rem 1rem;
+  }
+
+  .phase-meta {
+    grid-row: auto;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+  }
+
+  .donation-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1rem;
+  }
+
+  .donation-row code {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 0.82rem;
+  }
+
+  .donation-row button {
+    grid-area: 1 / 2;
+  }
+
 }

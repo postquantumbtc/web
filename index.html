@@ -4,21 +4,143 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#102c23">
-    <title>Qbitcoin</title>
+    <meta name="description" content="QBitcoin uses ML-DSA-87 post-quantum transaction signatures. Explore BTC-to-QBIT swaps, the mining roadmap, and Trusted Mining Partner applications.">
+    <title>QBitcoin — Post-quantum signatures for QBIT</title>
+    <link rel="icon" href="/assets/qbit-icon.png" type="image/png">
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/landing.css">
+    <script src="/assets/donations.js" defer></script>
+    <link rel="stylesheet" href="/assets/layout.css">
+    <script defer src="/assets/layout.js"></script>
   </head>
-  <body class="landing">
-    <a href="#main" class="skip">Skip to content</a>
+  <body class="site landing">
+    <!-- shared header -->
+    <a href="#main" class="skip site-skip">Skip to content</a>
+    <header class="site-header" id="top" tabindex="-1" data-site-host="postquantumbtc.org">
+      <div class="site-width site-bar">
+        <a class="site-brand" href="/" aria-label="QBitcoin home">
+          <img class="brand-logo" src="/assets/qbit-logo.svg" width="104" height="38" alt="">
+        </a>
+        <nav class="site-menu" aria-label="QBitcoin services">
+          <a href="/" aria-current="page">Home</a>
+          <a href="https://explorer.postquantumbtc.org/">Explorer</a>
+          <a href="https://wallet.postquantumbtc.org/">Wallet</a>
+          <a href="https://swap.postquantumbtc.org/">Swap</a>
+        </nav>
+        <a class="site-github" href="https://github.com/postquantumbtc/qbitcoin">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <!-- end shared header -->
     <main id="main" tabindex="-1">
-      <h1>Qbitcoin</h1>
-      <p>A proof-of-work network with ML-DSA-87 transaction signatures.</p>
-      <nav aria-label="Qbitcoin services">
-        <a href="https://explorer.postquantumbtc.org/">Explorer</a>
-        <a href="https://wallet.postquantumbtc.org/">Wallet</a>
-        <a href="https://swap.postquantumbtc.org/">Swap</a>
-        <a href="/downloads/peer" download>Peer CLI</a>
-      </nav>
+      <div class="intro">
+        <div class="intro-layout">
+          <div class="intro-copy">
+            <h1>Go post-quantum. <em>Swap BTC for QBIT.</em></h1>
+            <p>A sufficiently powerful quantum computer could forge Bitcoin’s ECDSA and Schnorr signatures. QBitcoin already requires <span class="signature-scheme">ML-DSA-87</span> post-quantum signatures to spend QBIT.</p>
+            <div class="intro-actions">
+              <a class="swap-link" href="https://swap.postquantumbtc.org/">Check swap availability <span aria-hidden="true">↗</span></a>
+              <a class="partner-link" href="mailto:hello@postquantumbtc.org">Apply as a mining partner <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="intro-art" aria-hidden="true">
+            <img src="/assets/mining-knot.webp" width="1152" height="768" alt="" fetchpriority="high">
+          </div>
+        </div>
+      </div>
+
+      <div class="page-width roadmap-heading" id="phases" tabindex="-1">
+        <h2 id="roadmap-title">Mining roadmap</h2>
+        <a class="phase-progress" href="#trusted-mining-partners">
+          <span class="phase-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          Phase 2 of 4
+        </a>
+      </div>
+      <ol class="page-width phase-list" role="list" aria-labelledby="roadmap-title">
+        <li class="phase phase-completed">
+          <div class="phase-meta">
+            <span class="phase-index">Phase 1</span>
+            <span class="phase-status">Completed</span>
+          </div>
+          <h3>Controlled Launch</h3>
+          <div class="phase-copy">
+            <p>QBitcoin’s proof-of-work network began with a new genesis block and a 5% project reserve. During this phase, only the QBitcoin team was authorized to mine.</p>
+          </div>
+        </li>
+        <li class="phase" id="trusted-mining-partners" aria-current="step" tabindex="-1">
+          <div class="phase-meta">
+            <span class="phase-index">Phase 2</span>
+            <span class="phase-status">Current phase</span>
+          </div>
+          <h3>Trusted Mining Partners</h3>
+          <div class="phase-copy">
+            <p>We are inviting selected independent companies to join the mining network. Each partner receives a unique cryptographic miner identity.</p>
+            <a class="email-link" href="mailto:hello@postquantumbtc.org">Apply at hello@postquantumbtc.org <span aria-hidden="true">↗</span></a>
+          </div>
+        </li>
+        <li class="phase">
+          <div class="phase-meta">
+            <span class="phase-index">Phase 3</span>
+            <span class="phase-status">Planned</span>
+          </div>
+          <h3>Distributed Governance</h3>
+          <div class="phase-copy">
+            <p>Independent, authorized organizations will jointly approve new miners through a multisignature process.</p>
+          </div>
+        </li>
+        <li class="phase">
+          <div class="phase-meta">
+            <span class="phase-index">Phase 4</span>
+            <span class="phase-status">Under consideration</span>
+          </div>
+          <h3>Decentralization</h3>
+          <div class="phase-copy">
+            <p>We will assess whether to open mining to everyone or adopt a hybrid consensus model, based on the network’s economic scale and security.</p>
+          </div>
+        </li>
+      </ol>
+
+      <section class="donations" id="donate" aria-labelledby="donate-title">
+        <div class="page-width donations-inner">
+          <div class="donations-intro">
+            <h2 id="donate-title">Donate</h2>
+            <p>Choose your network and copy its donation address.</p>
+          </div>
+          <div>
+            <ul class="donation-addresses" role="list" aria-label="Donation addresses">
+              <li class="donation-row">
+                <h3>Bitcoin</h3>
+                <code>bc1qhwtt256845kcdxeh3hqvulmaergh98wj9qnqpj</code>
+                <button type="button" aria-label="Copy Bitcoin address" hidden>Copy</button>
+              </li>
+              <li class="donation-row">
+                <h3>Ethereum</h3>
+                <code>0x81f3b26ae18E9a90332B888C04dE93dBFd55b373</code>
+                <button type="button" aria-label="Copy Ethereum address" hidden>Copy</button>
+              </li>
+              <li class="donation-row">
+                <h3>TRON</h3>
+                <code>TRUjKpNMrx94vKP4rR39QrdxZrPT5dMPo3</code>
+                <button type="button" aria-label="Copy TRON address" hidden>Copy</button>
+              </li>
+            </ul>
+            <p class="copy-feedback" id="donation-status" role="status"></p>
+          </div>
+        </div>
+      </section>
     </main>
+    <!-- shared footer -->
+    <footer class="site-footer">
+      <div class="site-width site-footer-inner">
+        <a class="site-footer-brand" href="/">
+          <img src="/assets/qbit-symbol.svg" width="22" height="22" alt="">QBitcoin
+        </a>
+        <nav class="site-references" aria-label="Signature references">
+          <a href="https://bitcoinops.org/en/topics/quantum-resistance/">Bitcoin signature security</a>
+          <a href="https://csrc.nist.gov/pubs/fips/204/final">NIST signature standard</a>
+        </nav>
+        <a class="site-to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+    <!-- end shared footer -->
   </body>
 </html>

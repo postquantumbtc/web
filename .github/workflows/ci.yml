@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Check the shared website layout
+        run: python3 layout/sync.py --site web --check
       - name: Test the peer bridge
         run: |
           python3 -m venv "$RUNNER_TEMP/qbit-web-venv"
@@ -32,9 +34,13 @@ jobs:
           url=http://$(docker port "$cid" 8080/tcp)
           home="$RUNNER_TEMP/qbit-home.html"
           curl --retry 20 --retry-all-errors --retry-delay 1 --retry-max-time 45 --max-time 5 -fsS "$url/" -o "$home" || { docker logs "$cid"; exit 1; }
-          grep -Fq '<h1>Qbitcoin</h1>' "$home"
+          grep -Fq 'Swap BTC for QBIT' "$home"
+          grep -Fq 'href="mailto:hello@postquantumbtc.org"' "$home"
           grep -Fq 'href="/landing.css"' "$home"
           curl -fsS "$url/landing.css" -o /dev/null
+          curl -fsS "$url/assets/mining-knot.webp" -o /dev/null
+          curl -fsS "$url/assets/qbit-logo.svg" -o /dev/null
+          curl -fsS "$url/assets/donations.js" -o /dev/null
           curl -fsS "$url/downloads/peer" -o "$RUNNER_TEMP/qbit-peer.zip"
           guide="$RUNNER_TEMP/qbit-peer-README.txt"
           unzip -p "$RUNNER_TEMP/qbit-peer.zip" peer-README.txt > "$guide"
