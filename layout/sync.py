@@ -26,8 +26,8 @@ def pages(site):
             current = "#main" if site in ("wallet", "swap") else "/"
             links[name] = f'href="{current}" aria-current="page"'
         else:
-            links[name] = f'href="{target}"{external}'
-    links["home_link"] = 'href="/"' if site == "web" else f'href="{SITES["web"][2]}"{external}'
+            links[name] = f'href="{target}"'
+    links["home_link"] = 'href="/"' if site == "web" else f'href="{SITES["web"][2]}"'
     template = Template((WEB / "layout/site.html").read_text())
     layout = template.substitute(
         links, assets="/assets" if site == "web" else "/brand", external=external, host=urlsplit(origin).hostname
