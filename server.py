@@ -3,33 +3,61 @@ import asyncio
 import hashlib
 import re
 from functools import lru_cache
+from pathlib import Path
 
 from aiohttp import web
+from blog.render import blog_documents
 from transport import DOMAIN, NETWORKS, PROTOCOL, ROOT, cloudflare_address, relay
 
 MAX_PEERS = 72
 active = set()
+ANALYTICS_FILE = Path("/etc/qbit-web/analytics.js")
+PAGE_HEADERS = {
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'self'; font-src 'self'; "
+        "img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; "
+        "script-src 'self' https://www.googletagmanager.com; "
+        "connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; "
+        "frame-src https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+}
 
 
-@lru_cache(maxsize=1)
-def landing_html():
+def version_assets(html):
     def version(match):
         attr, url = match.groups()
         digest = hashlib.sha256((ROOT / "public" / url.lstrip("/")).read_bytes()).hexdigest()[:12]
         return f'{attr}="{url}?v={digest}"'
     return re.sub(r'(href|src)="(/(?:assets/[^"?]+|(?:theme|landing)\.css))"',
-                  version, (ROOT / "index.html").read_text())
+                  version, html)
 
 
-async def landing(request):
-    return web.Response(text=landing_html(), content_type="text/html", headers={
-        "Cache-Control": "no-store",
-        "Content-Security-Policy": (
-            "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; "
-            "script-src 'self'; frame-ancestors 'none'; base-uri 'none'"
-        ),
-        "X-Content-Type-Options": "nosniff",
-    })
+@lru_cache(maxsize=1)
+def site_documents():
+    pages = {"/": ((ROOT / "index.html").read_text(), "text/html"), **blog_documents()}
+    return {path: (version_assets(text) if mime == "text/html" else text, mime)
+            for path, (text, mime) in pages.items()}
+
+
+async def document(request):
+    text, mime = site_documents()[request.path]
+    return web.Response(text=text, content_type=mime, headers=PAGE_HEADERS)
+
+
+async def directory_redirect(request):
+    url = request.rel_url.with_path(request.path + "/").with_query(request.rel_url.query)
+    raise web.HTTPMovedPermanently(location=str(url))
+
+
+async def analytics(request):
+    try:
+        script = await asyncio.to_thread(ANALYTICS_FILE.read_bytes)
+    except FileNotFoundError:
+        script = b""
+    return web.Response(body=script, content_type="application/javascript",
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
 
 async def stylesheet(request):
@@ -85,7 +113,11 @@ async def peer(request):
 
 def application():
     app = web.Application(client_max_size=262144)
-    app.router.add_get("/", landing)
+    for path in site_documents():
+        app.router.add_get(path, document)
+        if path != "/" and path.endswith("/"):
+            app.router.add_get(path.rstrip("/"), directory_redirect)
+    app.router.add_get("/analytics.js", analytics)
     app.router.add_get("/{name:theme|landing}.css", stylesheet)
     app.router.add_static("/fonts", ROOT / "public" / "fonts")
     app.router.add_static("/assets", ROOT / "public" / "assets")

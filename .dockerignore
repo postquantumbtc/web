@@ -2,6 +2,13 @@
 !Dockerfile
 !server-requirements.txt
 !server.py
+!blog/
+!blog/render.py
+!blog/page.html
+!blog/post.jsonld
+!layout/
+!layout/site.html
+!layout/sync.py
 !transport.py
 !cloudflare-v4.txt
 !cloudflare-v6.txt
@@ -11,4 +18,5 @@
 !peer-README.txt
 !public/
 !public/**
+**/__pycache__
 **/.DS_Store

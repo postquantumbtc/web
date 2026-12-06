@@ -18,11 +18,11 @@ jobs:
           persist-credentials: false
       - name: Check the shared website layout
         run: python3 layout/sync.py --site web --check
-      - name: Test the peer bridge
+      - name: Test the website and peer bridge
         run: |
           python3 -m venv "$RUNNER_TEMP/qbit-web-venv"
           "$RUNNER_TEMP/qbit-web-venv/bin/pip" install -r requirements.txt -r server-requirements.txt
-          "$RUNNER_TEMP/qbit-web-venv/bin/python" -m unittest test_transport
+          "$RUNNER_TEMP/qbit-web-venv/bin/python" -m unittest discover -v
       - name: Build and test the production image
         env:
           IMAGE: qbit-web:${{ github.sha }}
@@ -42,6 +42,9 @@ jobs:
           curl -fsS "$url/assets/mining-knot.webp" -o /dev/null
           curl -fsS "$url/assets/qbit-logo.svg" -o /dev/null
           curl -fsS "$url/assets/donations.js" -o /dev/null
+          curl -fsS "$url/analytics.js" -o /dev/null
+          curl -fsS "$url/blog/" -o /dev/null
+          curl -fsS "$url/blog/why-should-we-move-our-assets-to-qbit/" -o /dev/null
           curl -fsS "$url/downloads/peer" -o "$RUNNER_TEMP/qbit-peer.zip"
           guide="$RUNNER_TEMP/qbit-peer-README.txt"
           unzip -p "$RUNNER_TEMP/qbit-peer.zip" peer-README.txt > "$guide"

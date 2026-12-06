@@ -17,23 +17,30 @@ SITES = {
 }
 
 
-def pages(site):
-    index, assets, origin = SITES[site]
+def site_layout(site, *, home_page=True):
+    origin = SITES[site][2]
     external = ' target="_blank" rel="noopener noreferrer"' if site == "wallet" else ""
     links = {}
     for name, (_, _, target) in SITES.items():
         if name == site:
             current = "#main" if site in ("wallet", "swap") else "/"
-            links[name] = f'href="{current}" aria-current="page"'
+            links[name] = f'href="{current}"' + (' aria-current="page"' if home_page else '')
         else:
             links[name] = f'href="{target}"'
     links["home_link"] = 'href="/"' if site == "web" else f'href="{SITES["web"][2]}"'
+    links["blog_link"] = '          <a href="/blog/">Blog</a>\n' if site == "web" else ""
+    links["footer_label"] = "Website resources" if site == "web" else "Signature references"
     template = Template((WEB / "layout/site.html").read_text())
     layout = template.substitute(
         links, assets="/assets" if site == "web" else "/brand", external=external, host=urlsplit(origin).hostname
     )
+    return layout.split("<!-- content -->")
+
+
+def pages(site):
+    index, assets, _ = SITES[site]
     html = index.read_text()
-    for part, fragment in zip(("header", "footer"), layout.split("<!-- content -->")):
+    for part, fragment in zip(("header", "footer"), site_layout(site)):
         start = f"    <!-- shared {part} -->\n"
         end = f"    <!-- end shared {part} -->"
         before, after = html.split(start)

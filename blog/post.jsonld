@@ -1,0 +1,47 @@
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://postquantumbtc.org/blog/why-should-we-move-our-assets-to-qbit/",
+  "headline": "Why Should We Move Our Assets to QBIT?",
+  "description": "A coin can sit untouched for years. When we finally spend it, what stops someone else from signing in our place? Bitcoin and QBitcoin give different answers to that question.",
+  "inLanguage": "en",
+  "datePublished": "2026-12-07T01:42:00+03:00",
+  "author": {
+    "@type": "Organization",
+    "name": "QBitcoin",
+    "url": "https://postquantumbtc.org/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "QBitcoin",
+    "url": "https://postquantumbtc.org/"
+  },
+  "hasPart": [
+    {
+      "@type": "WebPageElement",
+      "name": "When a Bitcoin public key is visible",
+      "text": "Bitcoin wallets use ECDSA signatures for many payments and Schnorr signatures for Taproot key-path spends. Both rely on the secp256k1 elliptic curve. A sufficiently powerful, fault-tolerant quantum computer running Shor’s algorithm could recover a private key from an exposed public key. Whoever recovered it could sign a transaction spending coins that key still controls.\n\nExposure depends on the output. A Taproot output publishes its public key when it receives funds. A pay-to-public-key-hash output reveals its public key when it is spent. If we reuse that key, other coins held under it can remain exposed.",
+      "citation": [
+        {"@type": "CreativeWork", "name": "Bitcoin Optech on quantum resistance", "url": "https://bitcoinops.org/en/topics/quantum-resistance/"},
+        {"@type": "CreativeWork", "name": "BIP 341 on Taproot outputs", "url": "https://bips.dev/341/"}
+      ]
+    },
+    {
+      "@type": "WebPageElement",
+      "name": "What protects a QBIT payment",
+      "text": "QBitcoin uses ML-DSA-87, a lattice-based digital signature scheme standardized by NIST in FIPS 204. Its security rests on mathematical problems believed to remain hard even for a large quantum computer.\n\nA QBIT address commits to the hash of an ML-DSA-87 public key. To spend the coins, the wallet presents that key and a signature for the transaction. Each validating node checks that the key matches the commitment and that the signature verifies. This is a consensus rule for spending QBIT on the blockchain.",
+      "citation": [
+        {"@type": "CreativeWork", "name": "NIST FIPS 204", "url": "https://csrc.nist.gov/pubs/fips/204/final"},
+        {"@type": "CreativeWork", "name": "QBitcoin Core spending rules", "url": "https://github.com/postquantumbtc/qbitcoin#spending-rules"}
+      ]
+    },
+    {
+      "@type": "WebPageElement",
+      "name": "What changes for a holder",
+      "text": "If we expect to hold coins for years, QBIT gives us a way to choose a post-quantum spending key today. There is a cost in transaction space. Each ML-DSA-87 spend carries a 4,627-byte signature and a 2,592-byte public key.\n\nExchanging BTC for QBIT also changes the asset we own. QBIT has its own market and its own network, where anyone can verify blocks and only authorized miners can produce them. Once we receive QBIT, keeping a private, recoverable backup of the keys to that wallet remains in our hands.",
+      "citation": [
+        {"@type": "CreativeWork", "name": "QBitcoin network rules", "url": "https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md"}
+      ]
+    }
+  ]
+}

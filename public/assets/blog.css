@@ -1,0 +1,61 @@
+.blog-main {
+  width: min(44rem, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+  padding-block: clamp(2.75rem, 7vw, 6rem);
+}
+
+.blog-main h1, .blog-main h2 {
+  color: var(--forest);
+  font-family: var(--serif);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.blog-main h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.65rem, 6vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.blog-main h2 {
+  margin: 2.4rem 0 0.8rem;
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  line-height: 1.16;
+}
+
+.blog-main p {
+  margin: 0.9rem 0;
+  line-height: 1.7;
+}
+
+.blog-main a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.blog-main .blog-meta, .blog-sources {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.blog-main .blog-back {
+  display: inline-block;
+  margin-bottom: 1.75rem;
+}
+
+.blog-main .blog-lead {
+  margin: 1.4rem 0 1.8rem;
+  font-size: 1.2rem;
+}
+
+.blog-entry {
+  margin-top: 2rem;
+  padding-block: 1.65rem;
+  border-block: 1px solid var(--line);
+}
+
+.blog-entry h2 {
+  margin: 0.45rem 0 0.7rem;
+}

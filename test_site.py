@@ -1,0 +1,65 @@
+"""Check website navigation, structured article data and live analytics updates."""
+import json
+import re
+import tempfile
+import unittest
+from html import escape
+from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import urlsplit
+
+from aiohttp.test_utils import TestClient, TestServer
+
+from server import application
+
+
+class Website(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.client = TestClient(TestServer(application()))
+        await self.client.start_server()
+        self.addAsyncCleanup(self.client.close)
+
+    async def test_blog_navigation_and_jsonld(self):
+        home = await (await self.client.get("/")).text()
+        self.assertIn('<a href="/blog/">Blog</a>', home.split("<footer", 1)[1])
+        listing = await (await self.client.get("/blog/")).text()
+        [post_path] = re.findall(r'<h2><a href="(/blog/[^"]+)">', listing)
+        response = await self.client.get(post_path)
+        self.assertEqual(response.status, 200)
+        html = await response.text()
+        [embedded] = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        [data_path] = re.findall(r'<link rel="alternate" type="application/ld\+json" href="([^"]+)">', html)
+        data = await (await self.client.get(data_path)).json(content_type="application/ld+json")
+        self.assertEqual(json.loads(embedded), data)
+        self.assertEqual((data["@context"], data["@type"]), ("https://schema.org", "BlogPosting"))
+        self.assertEqual(urlsplit(data["mainEntityOfPage"]["@id"]).path, post_path)
+        self.assertIn(f'<link rel="canonical" href="{data["url"]}">', html)
+        self.assertIn(f'<h1>{escape(data["headline"])}</h1>', html)
+        for section in data["hasPart"]:
+            for paragraph in section["text"].split("\n\n"):
+                self.assertIn(paragraph, data["articleBody"])
+                self.assertIn(f"<p>{escape(paragraph)}</p>", html)
+        for page in (home, listing, html):
+            self.assertEqual(page.count('src="/analytics.js"'), 1)
+            self.assertNotIn("googletagmanager.com", page)
+        for path in ("/blog/", post_path):
+            redirect = await self.client.get(path[:-1] + "?ref=home", allow_redirects=False)
+            self.assertEqual(redirect.status, 301)
+            self.assertEqual(redirect.headers["Location"], path + "?ref=home")
+
+    async def test_analytics_follows_live_file_replacements(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "analytics.js"
+            with patch("server.ANALYTICS_FILE", path):
+                for content in (None, "/* first */", "/* second */", None):
+                    if content is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        new = path.with_suffix(".new")
+                        new.write_text(content)
+                        new.replace(path)
+                    response = await self.client.get("/analytics.js")
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.content_type, "application/javascript")
+                    self.assertEqual(response.headers["Cache-Control"], "no-store")
+                    self.assertEqual(await response.text(), content or "")
