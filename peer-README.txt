@@ -1,6 +1,6 @@
 Qbitcoin peer bridge
 
-Download and extract Qbitcoin Core for your OS. Use v0.1.3 or newer to mine:
+Download and extract Qbitcoin Core for your OS. Use the signed Mainnet and Aden release:
 https://github.com/postquantumbtc/qbitcoin/releases/latest
 Open both terminals in the extracted Core folder containing qpeer, qcli
 and qbit. Mainnet is the default. Check python3 --version for Python 3.10
@@ -34,12 +34,12 @@ While the public Mainnet is at height 0, add this line under [main] too:
 
     bootstrapmining=1
 
-Core v0.1.3 needs this for the first template when the genesis timestamp
+The initial authorized miner can use this for the first template when the genesis timestamp
 is over a day old. It also allows offline templates. Check the connected
 peer below, then remove the setting and restart Core after block 1 arrives.
-If you ran a node before the Mainnet reset, check your first block before
-connecting. See the instructions for joining the reset Mainnet:
-https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md#joining-the-reset-mainnet
+Start each new chain on empty storage. Verify your block 0 hash against
+the signed release before connecting peers or accepting deposits.
+https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md#starting-from-genesis
 
 If your node is already running, use ./qcli stop and wait for it to exit.
 Start your node in terminal 2:
@@ -47,31 +47,32 @@ Start your node in terminal 2:
     source .venv-peer/bin/activate
     ./qbit start
     ./qcli getpeerinfo
-    ./qcli getblocktemplate '{"rules":["segwit"]}'
+    ./qcli getblocktemplate '{"rules":["segwit","permissionedpow"]}'
 
 Wait for a peer at 127.0.0.1:19338 with a negotiated version and pingtime.
 The template's previousblockhash should match data.node_hash at
 https://explorer.postquantumbtc.org/api/v1/network. At genesis the
 template height is 1 and initialblockdownload can still read true.
 
-3. Mine to your own address in terminal 2.
+3. Mine with your registered private key in terminal 2.
 
-    ./qbit mine YOUR_MAINNET_ADDRESS
+    ./qbit mine YOUR_MAINNET_ADDRESS --miner-key miner.private.pem
 
-Replace YOUR_MAINNET_ADDRESS with your own qbc1z… receiving address.
+Replace YOUR_MAINNET_ADDRESS with your qbc1z… receiving address for ordinary
+rewards. Mainnet block 1 pays the reserve address specified in genesis.
 The miner prints the accepted block hash. Use --blocks N to mine more.
 
-Chernobyl
+Aden
 
-Use ./qpeer --network chernobyl in terminal 1. In terminal 2 use:
+Use ./qpeer --network aden in terminal 1. In terminal 2 use:
 
-    ./qbit --network chernobyl start
-    ./qcli --network chernobyl addnode 127.0.0.1:49338 add
-    ./qcli --network chernobyl getconnectioncount
-    ./qcli --network chernobyl getblockchaininfo
-    ./qbit --network chernobyl mine YOUR_CHERNOBYL_ADDRESS
+    ./qbit --network aden start
+    ./qcli --network aden addnode 127.0.0.1:49338 add
+    ./qcli --network aden getconnectioncount
+    ./qcli --network aden getblockchaininfo
+    ./qbit --network aden mine YOUR_ADEN_ADDRESS --miner-key miner.private.pem
 
-Use your own chernobyl1z… address after the node has synchronized.
+Use your own aden1z… address after the node has synchronized.
 
 Using the standalone bridge in this ZIP
 
@@ -93,4 +94,4 @@ Create the environment with py -3 -m venv .venv-peer and activate it with
 Run python qpeer, python qcli and python qbit with the same arguments.
 To check the template in PowerShell, use:
 
-    '{"rules":["segwit"]}' | python qcli -stdin getblocktemplate
+    '{"rules":["segwit","permissionedpow"]}' | python qcli -stdin getblocktemplate

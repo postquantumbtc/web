@@ -36,7 +36,7 @@ class Peers(unittest.IsolatedAsyncioTestCase):
         listener = await asyncio.start_server(echo, "127.0.0.1", 0)
         open_stream = asyncio.open_connection
         async with listener:
-            for net, port in (("main", 9333), ("chernobyl", 49333)):
+            for net, port in (("main", 9333), ("aden", 49333)):
                 async def local_core(host, requested_port):
                     self.assertEqual((host, requested_port), ("srv-captain--qbit-core-" + net, port))
                     return await open_stream("127.0.0.1", listener.sockets[0].getsockname()[1])
