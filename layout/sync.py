@@ -28,8 +28,7 @@ def site_layout(site, *, home_page=True):
         else:
             links[name] = f'href="{target}"'
     links["home_link"] = 'href="/"' if site == "web" else f'href="{SITES["web"][2]}"'
-    links["blog_link"] = '          <a href="/blog/">Blog</a>\n' if site == "web" else ""
-    links["footer_label"] = "Website resources" if site == "web" else "Signature references"
+    links["blog_url"] = "/blog/" if site == "web" else SITES["web"][2] + "blog/"
     template = Template((WEB / "layout/site.html").read_text())
     layout = template.substitute(
         links, assets="/assets" if site == "web" else "/brand", external=external, host=urlsplit(origin).hostname

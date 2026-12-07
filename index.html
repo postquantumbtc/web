@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#102c23">
-    <meta name="description" content="QBitcoin uses ML-DSA-87 post-quantum transaction signatures. Explore BTC-to-QBIT swaps, the mining roadmap, and Trusted Mining Partner applications.">
+    <meta name="description" content="QBitcoin uses ML-DSA-87 post-quantum transaction signatures. Explore BTC-to-QBIT swaps, open Proof of Neural Work mining, and the project roadmap.">
     <title>QBitcoin — Post-quantum signatures for QBIT</title>
     <link rel="canonical" href="https://postquantumbtc.org/">
     <script async src="/analytics.js"></script>
@@ -41,7 +41,7 @@
             <p>A sufficiently powerful quantum computer could forge Bitcoin’s ECDSA and Schnorr signatures. QBitcoin already requires <span class="signature-scheme">ML-DSA-87</span> post-quantum signatures to spend QBIT.</p>
             <div class="intro-actions">
               <a class="swap-link" href="https://swap.postquantumbtc.org/">Check swap availability <span aria-hidden="true">↗</span></a>
-              <a class="partner-link" href="mailto:hello@postquantumbtc.org">Apply as a mining partner <span aria-hidden="true">↗</span></a>
+              <a class="contact-link" href="mailto:hello@postquantumbtc.org">hello@postquantumbtc.org <span aria-hidden="true">↗</span></a>
             </div>
           </div>
           <div class="intro-art" aria-hidden="true">
@@ -51,10 +51,10 @@
       </div>
 
       <div class="page-width roadmap-heading" id="phases" tabindex="-1">
-        <h2 id="roadmap-title">Mining roadmap</h2>
-        <a class="phase-progress" href="#trusted-mining-partners">
-          <span class="phase-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          Phase 2 of 4
+        <h2 id="roadmap-title">Project roadmap</h2>
+        <a class="phase-progress" href="#open-mining">
+          <span class="phase-meter" aria-hidden="true"><i></i><i></i><i></i></span>
+          Phase 2 of 3
         </a>
       </div>
       <ol class="page-width phase-list" role="list" aria-labelledby="roadmap-title">
@@ -63,20 +63,19 @@
             <span class="phase-index">Phase 1</span>
             <span class="phase-status">Completed</span>
           </div>
-          <h3>Controlled Launch</h3>
+          <h3>Network foundations</h3>
           <div class="phase-copy">
-            <p>QBitcoin’s proof-of-work network began with a new genesis block and a 5% project reserve. During this phase, only the QBitcoin team was authorized to mine.</p>
+            <p>Mainnet and Aden use ML-DSA-87 transaction signatures. On each network, block 1 pays the 5% project reserve.</p>
           </div>
         </li>
-        <li class="phase" id="trusted-mining-partners" aria-current="step" tabindex="-1">
+        <li class="phase" id="open-mining" aria-current="step" tabindex="-1">
           <div class="phase-meta">
             <span class="phase-index">Phase 2</span>
             <span class="phase-status">Current phase</span>
           </div>
-          <h3>Trusted Mining Partners</h3>
+          <h3>Open mining on Apple silicon</h3>
           <div class="phase-copy">
-            <p>We are inviting selected independent companies to join the mining network. Each partner receives a unique cryptographic miner identity.</p>
-            <a class="email-link" href="mailto:hello@postquantumbtc.org">Apply at hello@postquantumbtc.org <span aria-hidden="true">↗</span></a>
+            <p>Anyone can mine QBIT. The current miner solves the matrix puzzle on Apple’s Neural Engine. Nodes verify the resulting cryptographic proof on a CPU.</p>
           </div>
         </li>
         <li class="phase">
@@ -84,19 +83,9 @@
             <span class="phase-index">Phase 3</span>
             <span class="phase-status">Planned</span>
           </div>
-          <h3>Distributed Governance</h3>
+          <h3>More NPU platforms</h3>
           <div class="phase-copy">
-            <p>Independent, authorized organizations will jointly approve new miners through a multisignature process.</p>
-          </div>
-        </li>
-        <li class="phase">
-          <div class="phase-meta">
-            <span class="phase-index">Phase 4</span>
-            <span class="phase-status">Under consideration</span>
-          </div>
-          <h3>Decentralization</h3>
-          <div class="phase-copy">
-            <p>We will assess whether to open mining to everyone or adopt a hybrid consensus model, based on the network’s economic scale and security.</p>
+            <p>Our goal is to support NPUs across vendors. Each new backend must produce the same integer matrix results before it can join the supported miner.</p>
           </div>
         </li>
       </ol>

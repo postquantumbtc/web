@@ -22,7 +22,8 @@ class Website(unittest.IsolatedAsyncioTestCase):
 
     async def test_blog_navigation_and_jsonld(self):
         home = await (await self.client.get("/")).text()
-        self.assertIn('<a href="/blog/">Blog</a>', home.split("<footer", 1)[1])
+        self.assertIn('href="mailto:hello@postquantumbtc.org"', home)
+        self.assertIn("Apple’s Neural Engine", home)
         listing = await (await self.client.get("/blog/")).text()
         [post_path] = re.findall(r'<h2><a href="(/blog/[^"]+)">', listing)
         response = await self.client.get(post_path)
@@ -41,6 +42,7 @@ class Website(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(paragraph, data["articleBody"])
                 self.assertIn(f"<p>{escape(paragraph)}</p>", html)
         for page in (home, listing, html):
+            self.assertIn('<a href="/blog/">Blog</a>', page.split("<footer", 1)[1])
             self.assertEqual(page.count('src="/analytics.js"'), 1)
             self.assertNotIn("googletagmanager.com", page)
         for path in ("/blog/", post_path):

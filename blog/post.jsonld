@@ -38,7 +38,7 @@
     {
       "@type": "WebPageElement",
       "name": "What changes for a holder",
-      "text": "If we expect to hold coins for years, QBIT gives us a way to choose a post-quantum spending key today. There is a cost in transaction space. Each ML-DSA-87 spend carries a 4,627-byte signature and a 2,592-byte public key.\n\nExchanging BTC for QBIT also changes the asset we own. QBIT has its own market and its own network, where anyone can verify blocks and only authorized miners can produce them. Once we receive QBIT, keeping a private, recoverable backup of the keys to that wallet remains in our hands.",
+      "text": "If we expect to hold coins for years, QBIT gives us a way to choose a post-quantum spending key today. There is a cost in transaction space. Each ML-DSA-87 spend carries a 4,627-byte signature and a 2,592-byte public key.\n\nExchanging BTC for QBIT also changes the asset we own. QBIT has its own market and its own network, where anyone can mine with the supported Apple Neural Engine miner and verify blocks on a CPU. Once we receive QBIT, keeping a private, recoverable backup of the keys to that wallet remains in our hands.",
       "citation": [
         {"@type": "CreativeWork", "name": "QBitcoin network rules", "url": "https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md"}
       ]

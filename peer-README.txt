@@ -113,28 +113,28 @@ Windows PowerShell
    For Aden, add --network aden immediately after peer.py, qbit, and qcli.
    Use 127.0.0.1:49338 in the addnode command.
 
-Authorized mining
+Mine with Apple Neural Engine
 
    To check the signed genesis, run ./qcli getblockhash 0 on Mainnet or
    ./qcli --network aden getblockhash 0 on Aden. The expected hashes are at
    https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md
 
-   After synchronization, an authorized miner can run one of these commands
-   in Terminal 2. Use your own receiving address and registered miner key.
+   After synchronization, set up the Apple silicon mining environment from
+   the guide below. Use your own receiving address in the mining terminal.
 
    Mainnet (qbc1z… receiving address)
 
-    ./qbit mine YOUR_MAINNET_ADDRESS --miner-key miner.private.pem
+    ./qbit mine YOUR_MAINNET_ADDRESS
 
    Aden (aden1z… receiving address)
 
-    ./qbit --network aden mine YOUR_ADEN_ADDRESS --miner-key miner.private.pem
+    ./qbit --network aden mine YOUR_ADEN_ADDRESS
 
    The command prints the accepted block hash and exits. Use --blocks N
    to mine more.
 
-   bootstrapmining=1 is a launch setting for the initial authorized miner
+   bootstrapmining=1 is a launch setting for a miner
    producing a new chain's first block. A node joining an existing chain
    uses the normal connection steps, even when its local height starts at 0.
-   See the Core guide for mining commands and registration.
-   https://github.com/postquantumbtc/qbitcoin#mining-with-a-registered-key
+   See the Core guide for worker setup, commands and on-chain mining policy.
+   https://github.com/postquantumbtc/qbitcoin#mine-with-apple-neural-engine
