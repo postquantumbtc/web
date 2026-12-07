@@ -115,7 +115,7 @@ Windows PowerShell
 
 Mine with Apple Neural Engine
 
-   To check the signed genesis, run ./qcli getblockhash 0 on Mainnet or
+   To check the network genesis, run ./qcli getblockhash 0 on Mainnet or
    ./qcli --network aden getblockhash 0 on Aden. The expected hashes are at
    https://github.com/postquantumbtc/qbitcoin/blob/main/doc/qbitcoin-networks.md
 
@@ -136,5 +136,5 @@ Mine with Apple Neural Engine
    bootstrapmining=1 is a launch setting for a miner
    producing a new chain's first block. A node joining an existing chain
    uses the normal connection steps, even when its local height starts at 0.
-   See the Core guide for worker setup, commands and on-chain mining policy.
+   See the Core guide for worker setup, commands and the block-one reserve.
    https://github.com/postquantumbtc/qbitcoin#mine-with-apple-neural-engine
