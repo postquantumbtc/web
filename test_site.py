@@ -10,6 +10,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from aiohttp.test_utils import TestClient, TestServer
+from aiohttp import web
 
 from server import application
 
@@ -42,6 +43,10 @@ class Website(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(paragraph, data["articleBody"])
                 self.assertIn(f"<p>{escape(paragraph)}</p>", html)
         for page in (home, listing, html):
+            header = page.split("</header>", 1)[0]
+            self.assertEqual(header.count('class="site-mac"'), 1)
+            self.assertLess(header.index('class="site-mac"'), header.index('class="site-github"'))
+            self.assertIn('https://github.com/postquantumbtc/miner/releases/latest/download/Qbitcoin-Miner-macOS-arm64.dmg', header)
             self.assertIn('<a href="/blog/">Blog</a>', page.split("<footer", 1)[1])
             self.assertEqual(page.count('src="/analytics.js"'), 1)
             self.assertNotIn("googletagmanager.com", page)
@@ -49,6 +54,30 @@ class Website(unittest.IsolatedAsyncioTestCase):
             redirect = await self.client.get(path[:-1] + "?ref=home", allow_redirects=False)
             self.assertEqual(redirect.status, 301)
             self.assertEqual(redirect.headers["Location"], path + "?ref=home")
+
+    async def test_miner_gateway_preserves_binary_blocks_and_conditional_work(self):
+        block = b"x" * 300_000
+
+        async def upstream(request):
+            if request.method == "POST":
+                self.assertEqual(await request.read(), block)
+                self.assertEqual(request.content_type, "application/octet-stream")
+                return web.json_response({"state": "active"})
+            self.assertEqual(request.headers.get("If-None-Match"), '"tip"')
+            return web.Response(status=304, headers={"ETag": '"tip"'})
+
+        app = web.Application()
+        app.router.add_post("/miner/v1/aden/blocks", upstream)
+        app.router.add_get("/miner/v1/main/work", upstream)
+        origin = TestServer(app)
+        await origin.start_server()
+        self.addAsyncCleanup(origin.close)
+        with patch("server.MINER_ORIGIN", str(origin.make_url("/")).rstrip("/")):
+            sent = await self.client.post("/miner/v1/aden/blocks", data=block)
+            self.assertEqual(await sent.json(), {"state": "active"})
+            cached = await self.client.get("/miner/v1/main/work", headers={"If-None-Match": '"tip"'})
+            self.assertEqual((cached.status, cached.headers.get("ETag")), (304, '"tip"'))
+            self.assertEqual((await self.client.get("/miner/v1/main/stop")).status, 404)
 
     async def test_sitemap_lists_canonical_html_pages(self):
         origin = "https://postquantumbtc.org"

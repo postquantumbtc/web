@@ -1033,3 +1033,28 @@ main > .json-link { margin-top: 12px; }
   color: var(--link);
   margin-right: 8px;
 }
+
+.site .site-bar:has(.site-mac) {
+  grid-template-columns: 1fr auto auto auto;
+  column-gap: clamp(6px, 1.4vw, 16px);
+}
+.site-mac {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  background: var(--lime);
+  color: var(--forest);
+  font: 650 14px/1.3 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-mac:hover { background: #b7eb7c; }
+@media (max-width: 760px) {
+  .site .site-bar:has(.site-mac) { grid-template-columns: 1fr auto auto; min-height: 0; row-gap: 5px; padding-block: 10px 6px; }
+  .site-bar:has(.site-mac) .site-menu { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+  .site-mac { grid-row: 1; grid-column: 2; padding: 4px 10px; min-height: 32px; }
+  .site-mac + .site-github { grid-column: 3; grid-row: 1; min-height: 32px; padding: 4px 10px; }
+}

@@ -29,6 +29,11 @@ def site_layout(site, *, home_page=True):
             links[name] = f'href="{target}"'
     links["home_link"] = 'href="/"' if site == "web" else f'href="{SITES["web"][2]}"'
     links["blog_url"] = "/blog/" if site == "web" else SITES["web"][2] + "blog/"
+    links["mac_download"] = (
+        '        <a class="site-mac" href="https://github.com/postquantumbtc/miner/releases/latest/download/'
+        'Qbitcoin-Miner-macOS-arm64.dmg" aria-label="Start on Mac — download Qbitcoin Miner for Apple silicon">'
+        'Start on Mac</a>\n' if site == "web" else ""
+    )
     template = Template((WEB / "layout/site.html").read_text())
     layout = template.substitute(
         links, assets="/assets" if site == "web" else "/brand", external=external, host=urlsplit(origin).hostname
