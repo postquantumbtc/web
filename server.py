@@ -6,11 +6,13 @@ import xml.etree.ElementTree as ET
 from functools import lru_cache
 from pathlib import Path
 
-from aiohttp import web
+from aiohttp import ClientError, ClientSession, ClientTimeout, web
 from blog.render import blog_documents
 from transport import DOMAIN, NETWORKS, PROTOCOL, ROOT, cloudflare_address, relay
 
 MAX_PEERS = 72
+MINER_HTTP = web.AppKey("miner_http", ClientSession)
+MINER_ORIGIN = "http://srv-captain--qbit-miner:8080"
 active = set()
 ANALYTICS_FILE = Path("/etc/qbit-web/analytics.js")
 PAGE_HEADERS = {
@@ -124,8 +126,41 @@ async def peer(request):
     return ws
 
 
+async def miner_session(app):
+    async with ClientSession(timeout=ClientTimeout(total=18)) as client:
+        app[MINER_HTTP] = client
+        yield
+
+
+async def mining(request):
+    headers = {}
+    if tag := request.headers.get("If-None-Match"):
+        headers["If-None-Match"] = tag
+    block = None
+    if request.method == "POST":
+        if request.content_type != "application/octet-stream":
+            raise web.HTTPUnsupportedMediaType(text="Send a binary block.")
+        block = await request.clone(client_max_size=4_000_001).read()
+        headers["Content-Type"] = "application/octet-stream"
+    # The router limits both the network and the operation; callers cannot select the upstream.
+    try:
+        async with request.app[MINER_HTTP].request(
+            request.method, MINER_ORIGIN + request.path, headers=headers, data=block, allow_redirects=False
+        ) as response:
+            public = {key: response.headers[key] for key in ("Content-Type", "ETag") if key in response.headers}
+            public["Cache-Control"] = "no-store"
+            return web.Response(status=response.status, headers=public, body=await response.read())
+    except (ClientError, asyncio.TimeoutError) as exc:
+        raise web.HTTPServiceUnavailable(text="Mining service is reconnecting.") from exc
+
+
 def application():
     app = web.Application(client_max_size=262144)
+    app.cleanup_ctx.append(miner_session)
+    mining_prefix = "/miner/v1/{network:main|aden}"
+    app.router.add_get(mining_prefix + "/work", mining)
+    app.router.add_post(mining_prefix + "/blocks", mining)
+    app.router.add_get(mining_prefix + "/blocks/{hash:[0-9a-f]{64}}", mining)
     for path in site_documents():
         app.router.add_get(path, document)
         if path != "/" and path.endswith("/"):
