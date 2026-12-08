@@ -3,7 +3,7 @@
   "@type": "BlogPosting",
   "url": "https://postquantumbtc.org/blog/why-we-chose-the-apple-neural-engine-for-qbit-mining/",
   "headline": "Why We Chose the Apple Neural Engine for QBIT Mining",
-  "description": "We wanted people with an Apple silicon Mac to be able to mine QBIT on the computer they already own. Its Neural Engine can do the matrix arithmetic that each mining attempt requires. What advantage does that leave a Bitcoin ASIC or a farm of GPUs?",
+  "description": "If you own an Apple silicon Mac, you already have the chip our QBIT miner uses. Its Neural Engine does the matrix arithmetic, and you can try mining on Aden, Qbitcoin’s public test network, before moving to Mainnet.",
   "inLanguage": "en",
   "datePublished": "2026-12-08T17:20:00+03:00",
   "author": {
@@ -20,9 +20,10 @@
     {
       "@type": "WebPageElement",
       "name": "A fresh pair of matrices for every attempt",
-      "text": "Starting with block 1, Mainnet and Aden use Proof of Neural Work (PoNW v2). A miner varies a number in the block header called the nonce. The resulting block ID and the network’s genesis hash determine a seed, which in turn determines two 64 × 64 matrices of signed integers.\n\nDeterministic matrix multiplication gives everyone the same product for that pair. The miner hashes the product to make a 32-byte commitment, then hashes the seed and commitment together to get a score. A score at or below the difficulty target qualifies the candidate for submission.",
+      "text": "Starting with block 1, Mainnet and Aden use Proof of Neural Work (PoNW v2). A miner varies a number in the block header called the nonce. Hashing the header twice with SHA-256 gives the candidate its block ID. A Bitcoin mining ASIC specializes in that step. In QBIT, the block ID and the network’s genesis hash also determine a seed for two 64 × 64 matrices of signed integers.\n\nDeterministic matrix multiplication gives everyone the same product for that pair. The miner hashes the product to make a 32-byte commitment, then hashes the seed and commitment together to get a score. A score at or below the difficulty target qualifies the candidate for submission.",
       "citation": [
-        {"@type": "CreativeWork", "name": "Qbitcoin Proof of Neural Work specification", "url": "https://github.com/postquantumbtc/qbitcoin/blob/main/doc/ponw.md#computing-the-work"}
+        {"@type": "CreativeWork", "name": "Qbitcoin Proof of Neural Work specification", "url": "https://github.com/postquantumbtc/qbitcoin/blob/main/doc/ponw.md#computing-the-work"},
+        {"@type": "CreativeWork", "name": "Bitcoin developer guide to mining hardware", "url": "https://developer.bitcoin.org/devguide/mining.html#solo-mining"}
       ]
     },
     {
@@ -36,11 +37,12 @@
     },
     {
       "@type": "WebPageElement",
-      "name": "Can a hardware farm dominate QBIT mining?",
-      "text": "A Bitcoin mining ASIC is a chip built to hash block headers with double SHA-256. QBIT still uses double SHA-256 to identify a block. An operator bringing a fleet of Bitcoin ASICs to QBIT would also need hardware to compute the matrix product for each nonce. The fleet’s advertised Bitcoin hash rate measures only the header hashes.\n\nA GPU farm running a compatible miner could divide the nonces among its cards. A custom ASIC designed for this matrix puzzle could compete, too. At a fixed target, doubling the number of distinct attempts per second doubles the expected rate of finding qualifying blocks. Mac owners can join that competition with hardware they already have, and an operator supplying most of the work can still produce most of the blocks.",
+      "name": "Try QBIT on your Mac",
+      "text": "Your QBIT address can receive a payment from a friend or a block reward you earn on your Mac. In both cases, spending those coins requires an ML-DSA-87 post-quantum signature made with your private key.\n\nTo try mining on an Apple silicon Mac running macOS 15 or later, open the Aden testnet wallet and choose Create wallet. Save and verify your recovery words, then paste your receiving address into Qbitcoin Miner and select Start Mining. You can see how many attempts your Mac completes each second. When you’re ready to mine on Mainnet, stop the miner, choose View Mainnet in the wallet, and start a new session with your Mainnet address.",
       "citation": [
-        {"@type": "CreativeWork", "name": "Bitcoin developer guide to mining hardware", "url": "https://developer.bitcoin.org/devguide/mining.html#solo-mining"},
-        {"@type": "CreativeWork", "name": "Qbitcoin hardware and verification rules", "url": "https://github.com/postquantumbtc/qbitcoin/blob/main/doc/ponw.md#checking-an-implementation"}
+        {"@type": "WebPage", "name": "Open the Aden wallet", "url": "https://wallet.postquantumbtc.org/?network=aden"},
+        {"@type": "CreativeWork", "name": "Get Qbitcoin Miner for Mac", "url": "https://github.com/postquantumbtc/miner"},
+        {"@type": "CreativeWork", "name": "Qbitcoin spending rules", "url": "https://github.com/postquantumbtc/qbitcoin#spending-rules"}
       ]
     }
   ]
