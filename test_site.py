@@ -4,6 +4,7 @@ import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from html import escape
 from pathlib import Path
 from unittest.mock import patch
@@ -26,23 +27,34 @@ class Website(unittest.IsolatedAsyncioTestCase):
         self.assertIn('href="mailto:hello@postquantumbtc.org"', home)
         self.assertIn("Apple’s Neural Engine", home)
         listing = await (await self.client.get("/blog/")).text()
-        [post_path] = re.findall(r'<h2><a href="(/blog/[^"]+)">', listing)
-        response = await self.client.get(post_path)
-        self.assertEqual(response.status, 200)
-        html = await response.text()
-        [embedded] = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
-        [data_path] = re.findall(r'<link rel="alternate" type="application/ld\+json" href="([^"]+)">', html)
-        data = await (await self.client.get(data_path)).json(content_type="application/ld+json")
-        self.assertEqual(json.loads(embedded), data)
-        self.assertEqual((data["@context"], data["@type"]), ("https://schema.org", "BlogPosting"))
-        self.assertEqual(urlsplit(data["mainEntityOfPage"]["@id"]).path, post_path)
-        self.assertIn(f'<link rel="canonical" href="{data["url"]}">', html)
-        self.assertIn(f'<h1>{escape(data["headline"])}</h1>', html)
-        for section in data["hasPart"]:
-            for paragraph in section["text"].split("\n\n"):
-                self.assertIn(paragraph, data["articleBody"])
-                self.assertIn(f"<p>{escape(paragraph)}</p>", html)
-        for page in (home, listing, html):
+        post_paths = re.findall(r'<h2><a href="(/blog/[^"]+)">', listing)
+        self.assertIn("/blog/why-should-we-move-our-assets-to-qbit/", post_paths)
+        self.assertIn("/blog/why-we-chose-the-apple-neural-engine-for-qbit-mining/", post_paths)
+        self.assertEqual(len(post_paths), len(set(post_paths)))
+        pages = [home, listing]
+        published = []
+        for post_path in post_paths:
+            with self.subTest(post=post_path):
+                response = await self.client.get(post_path)
+                self.assertEqual(response.status, 200)
+                html = await response.text()
+                pages.append(html)
+                [embedded] = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+                [data_path] = re.findall(r'<link rel="alternate" type="application/ld\+json" href="([^"]+)">', html)
+                self.assertEqual(data_path, post_path.rstrip("/") + ".jsonld")
+                data = await (await self.client.get(data_path)).json(content_type="application/ld+json")
+                self.assertEqual(json.loads(embedded), data)
+                self.assertEqual((data["@context"], data["@type"]), ("https://schema.org", "BlogPosting"))
+                self.assertEqual(urlsplit(data["mainEntityOfPage"]["@id"]).path, post_path)
+                self.assertIn(f'<link rel="canonical" href="{data["url"]}">', html)
+                self.assertIn(f'<h1>{escape(data["headline"])}</h1>', html)
+                published.append(datetime.fromisoformat(data["datePublished"]))
+                for section in data["hasPart"]:
+                    for paragraph in section["text"].split("\n\n"):
+                        self.assertIn(paragraph, data["articleBody"])
+                        self.assertIn(f"<p>{escape(paragraph)}</p>", html)
+        self.assertEqual(published, sorted(published, reverse=True))
+        for page in pages:
             header = page.split("</header>", 1)[0]
             self.assertEqual(header.count('class="site-mac"'), 1)
             self.assertLess(header.index('class="site-mac"'), header.index('class="site-github"'))
@@ -50,7 +62,7 @@ class Website(unittest.IsolatedAsyncioTestCase):
             self.assertIn('<a href="/blog/">Blog</a>', page.split("<footer", 1)[1])
             self.assertEqual(page.count('src="/analytics.js"'), 1)
             self.assertNotIn("googletagmanager.com", page)
-        for path in ("/blog/", post_path):
+        for path in ("/blog/", *post_paths):
             redirect = await self.client.get(path[:-1] + "?ref=home", allow_redirects=False)
             self.assertEqual(redirect.status, 301)
             self.assertEqual(redirect.headers["Location"], path + "?ref=home")
@@ -90,7 +102,8 @@ class Website(unittest.IsolatedAsyncioTestCase):
         namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
         self.assertEqual(sitemap.tag, namespace + "urlset")
         urls = [entry.findtext(namespace + "loc") for entry in sitemap.findall(namespace + "url")]
-        paths = ("/", "/blog/", "/blog/why-should-we-move-our-assets-to-qbit/")
+        listing = await (await self.client.get("/blog/")).text()
+        paths = ["/", "/blog/", *re.findall(r'<h2><a href="(/blog/[^"]+)">', listing)]
         self.assertCountEqual(urls, [origin + path for path in paths])
         for url in urls:
             page = await self.client.get(urlsplit(url).path, allow_redirects=False)

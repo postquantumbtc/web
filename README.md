@@ -24,4 +24,4 @@ docker run --rm -p 4173:8080 --mount "type=bind,source=$PWD/config,target=/etc/q
 
 ## Blog
 
-The English article in `blog/post.jsonld` supplies the listing at `/blog/`, the article text and its Schema.org `BlogPosting` data. The article links to a standalone `.jsonld` representation and includes the same data in its HTML.
+Each `blog/*.jsonld` file supplies one English article. The index at `/blog/` lists articles by publication date, newest first. Each article includes its Schema.org `BlogPosting` data and links to a standalone `.jsonld` file with the same content.

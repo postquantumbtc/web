@@ -1,0 +1,47 @@
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://postquantumbtc.org/blog/why-we-chose-the-apple-neural-engine-for-qbit-mining/",
+  "headline": "Why We Chose the Apple Neural Engine for QBIT Mining",
+  "description": "We wanted people with an Apple silicon Mac to be able to mine QBIT on the computer they already own. Its Neural Engine can do the matrix arithmetic that each mining attempt requires. What advantage does that leave a Bitcoin ASIC or a farm of GPUs?",
+  "inLanguage": "en",
+  "datePublished": "2026-12-08T17:20:00+03:00",
+  "author": {
+    "@type": "Organization",
+    "name": "QBitcoin",
+    "url": "https://postquantumbtc.org/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "QBitcoin",
+    "url": "https://postquantumbtc.org/"
+  },
+  "hasPart": [
+    {
+      "@type": "WebPageElement",
+      "name": "A fresh pair of matrices for every attempt",
+      "text": "Starting with block 1, Mainnet and Aden use Proof of Neural Work (PoNW v2). A miner varies a number in the block header called the nonce. The resulting block ID and the network’s genesis hash determine a seed, which in turn determines two 64 × 64 matrices of signed integers.\n\nDeterministic matrix multiplication gives everyone the same product for that pair. The miner hashes the product to make a 32-byte commitment, then hashes the seed and commitment together to get a score. A score at or below the difficulty target qualifies the candidate for submission.",
+      "citation": [
+        {"@type": "CreativeWork", "name": "Qbitcoin Proof of Neural Work specification", "url": "https://github.com/postquantumbtc/qbitcoin/blob/main/doc/ponw.md#computing-the-work"}
+      ]
+    },
+    {
+      "@type": "WebPageElement",
+      "name": "Why the Neural Engine fits",
+      "text": "Take one row from the first matrix and one column from the second. Multiplying the matching entries and adding them gives one number in the product. Each attempt needs 4,096 such numbers. Our Mac miner uses Core ML to run those multiplications and sums on the Neural Engine. The app checks that Core ML has assigned both operations to that chip before it starts mining.\n\nA miner may try many nonces to find a block. A full node checking its proof needs only the winning one. It recomputes the product on its CPU, checks the commitment and verifies the score. Someone running a node on a Linux PC can independently verify a block found on a Mac.",
+      "citation": [
+        {"@type": "CreativeWork", "name": "Qbitcoin Miner for Mac", "url": "https://github.com/postquantumbtc/miner#start-mining"},
+        {"@type": "CreativeWork", "name": "How the miner uses Core ML", "url": "https://github.com/postquantumbtc/miner/blob/main/Sources/Miner/NeuralWork.swift"}
+      ]
+    },
+    {
+      "@type": "WebPageElement",
+      "name": "Can a hardware farm dominate QBIT mining?",
+      "text": "A Bitcoin mining ASIC is a chip built to hash block headers with double SHA-256. QBIT still uses double SHA-256 to identify a block. An operator bringing a fleet of Bitcoin ASICs to QBIT would also need hardware to compute the matrix product for each nonce. The fleet’s advertised Bitcoin hash rate measures only the header hashes.\n\nA GPU farm running a compatible miner could divide the nonces among its cards. A custom ASIC designed for this matrix puzzle could compete, too. At a fixed target, doubling the number of distinct attempts per second doubles the expected rate of finding qualifying blocks. Mac owners can join that competition with hardware they already have, and an operator supplying most of the work can still produce most of the blocks.",
+      "citation": [
+        {"@type": "CreativeWork", "name": "Bitcoin developer guide to mining hardware", "url": "https://developer.bitcoin.org/devguide/mining.html#solo-mining"},
+        {"@type": "CreativeWork", "name": "Qbitcoin hardware and verification rules", "url": "https://github.com/postquantumbtc/qbitcoin/blob/main/doc/ponw.md#checking-an-implementation"}
+      ]
+    }
+  ]
+}
